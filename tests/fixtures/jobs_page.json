@@ -1,0 +1,74 @@
+{
+  "jobs": [
+    {
+      "id": 9000001,
+      "title": "Enterprise Account Executive, West",
+      "organization": "Northwind Example Health",
+      "url": "https://careers.northwind.example/jobs/40528552",
+      "apply_url": null,
+      "source": "rippling",
+      "source_type": "ats",
+      "board": "northwind-example",
+      "status": "active",
+      "posted_at": "2026-09-28T17:18:27.000Z",
+      "first_seen_at": "2026-10-09T04:34:47.000Z",
+      "updated_at": "2026-10-09T04:34:47.000Z",
+      "expired_at": null,
+      "valid_through": null,
+      "locations": [
+        {
+          "label": "Vancouver, BC", "city": "Vancouver", "province": "BC", "country": "CA",
+          "postal_code": null, "latitude": 49.24966, "longitude": -123.11934, "precision": "city"
+        },
+        {
+          "label": "Calgary, AB", "city": "Calgary", "province": "AB", "country": "CA",
+          "postal_code": null, "latitude": 51.05011, "longitude": -114.08529, "precision": "city"
+        }
+      ],
+      "remote": true,
+      "work_arrangement": "remote",
+      "employment_types": ["FULL_TIME"],
+      "salary": { "min": 102960, "max": 120120, "currency": "CAD", "period": "YEAR", "source": "employer" }
+    },
+    {
+      "id": 9000002,
+      "title": "Warehouse Associate [Nights]",
+      "organization": "Contoso Example Logistics",
+      "url": "https://jobs.contoso.example/postings/abc(1)",
+      "apply_url": "https://jobs.contoso.example/postings/abc(1)/apply",
+      "source": "workday",
+      "source_type": "ats",
+      "board": "contoso-example",
+      "status": "active",
+      "posted_at": null,
+      "first_seen_at": "2026-12-20T10:00:00.000Z",
+      "updated_at": "2026-12-21T10:00:00.000Z",
+      "locations": [
+        { "label": "Mississauga, ON", "city": "Mississauga", "province": "ON", "country": "CA" }
+      ],
+      "remote": false,
+      "work_arrangement": "onsite",
+      "employment_types": ["PART_TIME", "TEMPORARY"],
+      "salary": { "min": 21.5, "max": 21.5, "currency": "CAD", "period": "HOUR", "source": "employer" }
+    },
+    {
+      "id": 9000003,
+      "title": "Staff Data Engineer",
+      "organization": "Fabrikam Example Analytics",
+      "url": "https://fabrikam.example/careers/staff-data-engineer",
+      "apply_url": null,
+      "source": "greenhouse",
+      "source_type": "ats",
+      "status": "active",
+      "posted_at": "2026-12-22T09:00:00.000Z",
+      "first_seen_at": "2026-12-22T11:00:00.000Z",
+      "updated_at": "2026-12-22T11:00:00.000Z",
+      "locations": [],
+      "remote": true,
+      "work_arrangement": "remote",
+      "employment_types": ["FULL_TIME"],
+      "salary": null
+    }
+  ],
+  "next_cursor": "1834"
+}

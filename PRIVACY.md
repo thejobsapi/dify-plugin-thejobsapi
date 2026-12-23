@@ -1,0 +1,34 @@
+# Privacy policy
+
+This plugin connects Dify to [The Jobs API](https://thejobsapi.com), a job search API. It is maintained by The Jobs API.
+
+## What the plugin sends, and where
+
+The plugin contacts one host, `https://api.thejobsapi.com`, over HTTPS. It sends:
+
+- **Your API key**, in the `Authorization` header, to identify your account.
+- **The search filters of each tool run**: keywords, job title, country, city, state or region, remote work, employment type, stated pay, time window, source systems, the number of jobs wanted and the cursor.
+
+It sends nothing else. In particular it does not send the conversation, prompts, files, variables of other nodes, or any information about the people using your Dify app. If a user's own words are passed into the Keywords or Job title field by your workflow or agent, those words are sent as the search filter.
+
+No data is sent to any third party other than The Jobs API. The plugin has no analytics, telemetry or tracking.
+
+## What the plugin collects and stores
+
+Nothing. The plugin does not collect personal data, does not write files, does not keep a cache or a log of requests or results, and does not log the API key. Error messages never include the key.
+
+Your API key is stored by Dify, as a secret credential of the plugin in your workspace; the plugin receives it from Dify for each run and does not keep it. Search results are returned to your Dify app and are handled under your own Dify setup.
+
+## What The Jobs API does with the requests
+
+The Jobs API handles the requests under its own [privacy policy](https://thejobsapi.com/privacy) and [terms](https://thejobsapi.com/terms). As described there, for each API request it logs the endpoint, the parameters, the status, the number of jobs and the size, to count the request toward your plan, together with the IP address and user agent the request came from, to keep the API safe and to help with support. Those request logs are deleted after 90 days; daily and monthly usage totals are kept for billing. API keys are stored only as hashes.
+
+The requests come from your Dify server (or from Dify Cloud), so the IP address The Jobs API sees is that server's, not your users'.
+
+## The data returned
+
+Results are job postings that employers published on their public career sites: titles, employer names, locations, pay when the employer stated it, and links. They are not personal data about your users.
+
+## Contact
+
+Questions about this policy or about your data: contact@thejobsapi.com.
