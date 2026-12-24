@@ -4,7 +4,11 @@ This plugin connects Dify to [The Jobs API](https://thejobsapi.com), a job searc
 
 ## What the plugin sends, and where
 
-The plugin contacts one host, `https://api.thejobsapi.com`, over HTTPS. It sends:
+The plugin contacts one host, `https://api.thejobsapi.com`, over HTTPS.
+
+**Sample connections** send a literal title fragment, optional US state and remote filters, page size and cursor to `/v1/demo/jobs`. City matching happens in the plugin. No API key or account identifier is sent. Sample validation requests one record without filters.
+
+**Account connections** send the following data.
 
 - **Your API key**, in the `Authorization` header, to identify your account.
 - **The search filters of each tool run**: keywords, job title, country, city, state or region, remote work, employment type, stated pay, time window, source systems, the number of jobs wanted and the cursor.
@@ -17,7 +21,7 @@ No data is sent to any third party other than The Jobs API. The plugin has no an
 
 Nothing. The plugin does not collect personal data, does not write files, does not keep a cache or a log of requests or results, and does not log the API key. Error messages never include the key.
 
-Dify stores the key as a secret credential in your workspace and supplies it to the plugin for each run. If you choose Dify Cloud, The Jobs API authorizes Dify Cloud to store and use that key on your behalf for this plugin under the [Dify Cloud permission](https://github.com/thejobsapi/dify-plugin-thejobsapi#dify-cloud-permission). If you self-host Dify, your deployment stores it instead. Search results go to your Dify app. Your Dify settings determine who can access them and how long they are kept.
+For account access, Dify stores the key as a secret credential in your workspace and supplies it to the plugin for each run. If you choose Dify Cloud, The Jobs API authorizes Dify Cloud to store and use that key on your behalf for this plugin under the [Dify Cloud permission](https://github.com/thejobsapi/dify-plugin-thejobsapi#dify-cloud-permission). If you self-host Dify, your deployment stores it instead. Search results go to your Dify app. Your Dify settings determine who can access them and how long they are kept.
 
 To stop access, [revoke the dedicated Dify key](https://thejobsapi.com/dashboard/keys) and remove the credential from your Dify workspace.
 

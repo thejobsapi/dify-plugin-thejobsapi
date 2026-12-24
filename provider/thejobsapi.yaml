@@ -11,15 +11,30 @@ identity:
     - search
     - business
 credentials_for_provider:
+  access:
+    type: select
+    required: false
+    default: account
+    label:
+      en_US: Access
+    options:
+      - value: sample
+        label:
+          en_US: Try with free sample jobs
+      - value: account
+        label:
+          en_US: Connect your account
+    help:
+      en_US: The shared US sample refreshes daily at midnight UTC. Leave the key empty for sample searches.
   api_key:
     type: secret-input
-    required: true
+    required: false
     label:
       en_US: The Jobs API key
     placeholder:
       en_US: Paste your API key, without the word Bearer
     help:
-      en_US: Get your API key from The Jobs API (paid, with a 14-day free trial and no card needed)
+      en_US: Only needed for account access. Full search has a free 14-day trial without a card, then requires a subscription.
     url: https://thejobsapi.com/dashboard/keys
 tools:
   - tools/search_jobs.yaml

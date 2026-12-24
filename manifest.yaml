@@ -1,11 +1,11 @@
-version: 0.0.1
+version: 0.0.2
 type: plugin
 author: thejobsapi
 name: thejobsapi
 label:
   en_US: The Jobs API
 description:
-  en_US: Search active job postings collected from employers' own career sites and hiring systems in the United States, Canada, the United Kingdom, Australia and Germany. Paid API with a 14-day free trial.
+  en_US: Search active job postings collected from employers' own career sites and hiring systems in the United States, Canada, the United Kingdom, Australia and Germany. Try a free US sample without a key or connect your account.
 icon: icon.svg
 icon_dark: icon-dark.svg
 tags:

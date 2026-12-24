@@ -13,7 +13,9 @@ description:
     `locations`, `remote`, `employment_types`, `posted_at` and `salary`. `salary` is the pay the employer stated, in its
     own `currency` and `period` (HOUR, DAY, WEEK, MONTH or YEAR), or null: never convert it or present it as a yearly
     figure. If `next_cursor` is not null, more jobs may match, even when `jobs` is short or empty: call again with the
-    same filters and `cursor` set to that value. Every job returned counts against the user's plan, so keep `limit` small.
+    same filters and `cursor` set to that value. Keep `limit` small on an account. In free sample mode use US only, a literal title (or q as the
+    title), optional city, one state abbreviation in region, remote, limit, include_description and cursor.
+    The sample refreshes at midnight UTC. Report when results are from the shared sample.
 parameters:
   - name: q
     type: string
@@ -170,8 +172,8 @@ parameters:
     label:
       en_US: Maximum jobs
     human_description:
-      en_US: How many jobs to return, 1 to 100. Every job returned counts against your plan.
-    llm_description: 'Maximum number of jobs to return, 1 to 100 (default 10). Every job returned counts against the plan.'
+      en_US: How many jobs to return, 1 to 100. Sample results use no account allowance.
+    llm_description: 'Maximum number of jobs to return, 1 to 100 (default 10). Only account searches use the plan.'
     form: form
   - name: cursor
     type: string

@@ -1,6 +1,6 @@
 [project]
 name = "thejobsapi-dify-plugin"
-version = "0.0.1"
+version = "0.0.2"
 description = "The Jobs API tool plugin for Dify: search active job postings in five countries."
 requires-python = ">=3.12"
 dependencies = [

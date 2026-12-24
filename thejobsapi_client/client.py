@@ -10,7 +10,7 @@ from typing import Any
 import httpx
 
 BASE_URL = "https://api.thejobsapi.com"
-USER_AGENT = "thejobsapi-dify-plugin/0.0.1 (+https://thejobsapi.com/integrations)"
+USER_AGENT = "thejobsapi-dify-plugin/0.0.2 (+https://thejobsapi.com/integrations)"
 
 CONNECT_TIMEOUT_SECONDS = 5.0
 READ_TIMEOUT_SECONDS = 15.0
@@ -58,6 +58,14 @@ def clean_api_key(raw_key: Any) -> str:
     return key
 
 
+def sample_access(credentials: Mapping[str, Any]) -> bool:
+    """Existing connections have only an API key and retain account access."""
+    access = credentials.get("access") or "account"
+    if access not in ("sample", "account"):
+        raise TheJobsApiError("Choose sample or account access in Dify.")
+    return access == "sample"
+
+
 class TheJobsApiClient:
     """Makes GET requests to ``https://api.thejobsapi.com`` and nothing else."""
 
@@ -65,10 +73,12 @@ class TheJobsApiClient:
         self,
         raw_api_key: Any,
         *,
+        sample: bool = False,
         transport: httpx.BaseTransport | None = None,
         sleep: Callable[[float], None] = time.sleep,
     ) -> None:
-        self._api_key = clean_api_key(raw_api_key)
+        self.sample = sample
+        self._api_key = "" if sample else clean_api_key(raw_api_key)
         self._sleep = sleep
         self.requests_made = 0
         self._client = httpx.Client(
@@ -77,7 +87,7 @@ class TheJobsApiClient:
             follow_redirects=False,
             transport=transport,
             headers={
-                "Authorization": f"Bearer {self._api_key}",
+                **({} if sample else {"Authorization": f"Bearer {self._api_key}"}),
                 "Accept": "application/json",
                 "User-Agent": USER_AGENT,
             },
@@ -94,13 +104,22 @@ class TheJobsApiClient:
 
     def check_key(self) -> None:
         """Verify the key with ``GET /v1/stats``: one request, no job records."""
+        if self.sample:
+            page = self.search_jobs({"limit": 1})
+            if not isinstance(page.get("jobs"), list) or not isinstance(page.get("sample"), dict):
+                raise TheJobsApiError("The US sample is unavailable. Try again later.")
+            return
         self.get_json("/v1/stats")
 
     def search_jobs(self, params: Mapping[str, Any]) -> dict[str, Any]:
         """One page of ``GET /v1/jobs``."""
+        if self.sample:
+            return self.get_json("/v1/demo/jobs", params)
         return self.get_json("/v1/jobs", params)
 
     def get_json(self, path: str, params: Mapping[str, Any] | None = None) -> dict[str, Any]:
+        if self.sample != (path == "/v1/demo/jobs"):
+            raise TheJobsApiError("The endpoint does not match the connection mode.")
         query = {name: value for name, value in (params or {}).items() if value is not None and value != ""}
         retries_left = MAX_RETRIES
         while True:
@@ -133,6 +152,9 @@ class TheJobsApiClient:
                 retries_left -= 1
                 self._sleep(wait)
                 continue
+            if self.sample:
+                advice = "Start again without a cursor and check the filters." if status == 400 else "Try again later."
+                raise TheJobsApiError(f"US sample request failed ({status}). {advice}", status=status)
             raise self._status_error(status, headers, problem)
 
     def _send(self, path: str, query: Mapping[str, Any]) -> tuple[int, httpx.Headers, bytes]:

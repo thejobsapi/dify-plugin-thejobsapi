@@ -40,8 +40,14 @@ def api(monkeypatch: pytest.MonkeyPatch) -> Recorder:
     original = TheJobsApiClient.__init__
 
     def offline_init(self: TheJobsApiClient, raw_api_key: object, **kwargs: object) -> None:
-        assert not kwargs, "the plugin must build the client with the key only"
-        original(self, raw_api_key, transport=httpx.MockTransport(recorder.handler), sleep=recorder.sleeps.append)
+        assert set(kwargs) == {"sample"}
+        original(
+            self,
+            raw_api_key,
+            sample=kwargs["sample"],
+            transport=httpx.MockTransport(recorder.handler),
+            sleep=recorder.sleeps.append,
+        )
 
     monkeypatch.setattr(TheJobsApiClient, "__init__", offline_init)
     return recorder
@@ -50,7 +56,7 @@ def api(monkeypatch: pytest.MonkeyPatch) -> Recorder:
 def test_manifest_has_what_the_marketplace_requires() -> None:
     raw = read_yaml("manifest.yaml")
     manifest = PluginConfiguration(**raw)
-    assert (manifest.author, manifest.name, str(manifest.version)) == ("thejobsapi", "thejobsapi", "0.0.1")
+    assert (manifest.author, manifest.name, str(manifest.version)) == ("thejobsapi", "thejobsapi", "0.0.2")
     assert "dify" not in manifest.author and "langgenius" not in manifest.author
     assert manifest.plugins.tools == ["provider/thejobsapi.yaml"]
     assert raw["type"] == "plugin"
@@ -80,11 +86,13 @@ def test_provider_definition_asks_for_one_secret_key_with_a_link_to_get_it() -> 
     assert provider.identity.author == "thejobsapi"
     assert provider.identity.name == "thejobsapi"
     assert set(raw["identity"]["tags"]) <= ALLOWED_TAGS
-    assert list(raw["credentials_for_provider"]) == ["api_key"]
+    assert list(raw["credentials_for_provider"]) == ["access", "api_key"]
+    access = raw["credentials_for_provider"]["access"]
+    assert access["default"] == "account" and [v["value"] for v in access["options"]] == ["sample", "account"]
     key = raw["credentials_for_provider"]["api_key"]
-    assert (key["type"], key["required"]) == ("secret-input", True)
+    assert (key["type"], key["required"]) == ("secret-input", False)
     assert key["url"].startswith("https://thejobsapi.com/")
-    assert "paid" in key["help"]["en_US"] and "free trial" in key["help"]["en_US"]
+    assert "free 14-day trial" in key["help"]["en_US"]
     assert (ROOT / raw["extra"]["python"]["source"]).is_file()
 
 
@@ -235,3 +243,48 @@ def test_tool_stops_on_a_used_up_allowance_without_retrying(api: Recorder) -> No
     with pytest.raises(ValueError, match="job allowance for this period is used up"):
         invoke({"q": "nurse"})
     assert len(api.requests) == 1 and api.sleeps == []
+
+
+def test_sample_authorization_and_search_never_use_a_saved_key(api: Recorder) -> None:
+    creds = {"access": "sample", "api_key": FAKE_KEY}
+    sample = {"size": 342}
+    job = load_fixture("jobs_page.json")["jobs"][0]
+    job.update(locations=[{"city": "Austin", "state": "TX", "country": "US"}], description_text="Sample text")
+    api.answers = [
+        json_response({"sample": sample, "jobs": []}),
+        json_response({"sample": sample, "jobs": [], "next_cursor": "day.1"}),
+        json_response({"sample": sample, "jobs": [job]}),
+    ]
+    TheJobsApiProvider().validate_credentials({"access": "sample"})
+    messages = list(
+        SearchJobsTool.from_credentials(creds).invoke(
+            {"q": "Manager", "city": "Austin, TX", "remote": False, "limit": 1}
+        )
+    )
+    assert messages[0].message.json_object["count"] == 1
+    assert "description_text" not in messages[0].message.json_object["jobs"][0]
+    assert "342 US jobs" in messages[1].message.text
+    assert all(req.url.path == "/v1/demo/jobs" and "authorization" not in req.headers for req in api.requests)
+    filters = {"title": "Manager", "remote": "false", "state": "TX", "limit": "1"}
+    assert api.queries == [{"limit": "1"}, filters, {**filters, "cursor": "day.1"}]
+
+
+def test_sample_rejects_unsupported_filters_and_does_not_retry_with_a_key(api: Recorder) -> None:
+    tool = SearchJobsTool.from_credentials({"access": "sample", "api_key": FAKE_KEY})
+    for params in [
+        {"country": "CA"},
+        {"window": "7d"},
+        {"region": "TX,NY"},
+        {"title": "a" * 101},
+        {"city": "Austin, TX", "region": "NY"},
+    ]:
+        with pytest.raises(ValueError):
+            list(tool.invoke(params))
+    assert not api.requests
+    api.answers = [problem(403), problem(400)]
+    with pytest.raises(ToolProviderCredentialValidationError, match="403"):
+        TheJobsApiProvider().validate_credentials({"access": "sample"})
+    with pytest.raises(ValueError, match="without a cursor"):
+        list(tool.invoke({"cursor": "expired"}))
+    assert len(api.requests) == 2
+    assert all("authorization" not in req.headers for req in api.requests)

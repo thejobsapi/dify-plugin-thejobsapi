@@ -2,15 +2,23 @@
 
 Search active job postings inside Dify workflows, chatflows and agents.
 
-[The Jobs API](https://thejobsapi.com) collects jobs from employers' own career sites and hiring systems (Workday, Greenhouse, iCIMS and [more than 110 others](https://thejobsapi.com/sources)) in the United States, Canada, the United Kingdom, Australia and Germany. Every job links to the original posting.
-
-**The Jobs API is a paid service.** It has a [14-day free trial](https://thejobsapi.com/sign-up) with 10,000 jobs and 10,000 requests and no card needed; after the trial you need a [plan](https://thejobsapi.com/pricing). This plugin is free and open source, and it only works with your own API key.
+The [Jobs API](https://thejobsapi.com) collects jobs from employers' own career sites and hiring systems (Workday, Greenhouse, iCIMS and [more than 110 others](https://thejobsapi.com/sources)) in the United States, Canada, the United Kingdom, Australia and Germany. Every job links to the original posting.
 
 ## Setup
 
-1. [Create an account](https://thejobsapi.com/sign-up) (this starts the free trial) and create an API key on the [API keys](https://thejobsapi.com/dashboard/keys) page. The full key is shown once.
-2. Install **The Jobs API** plugin in Dify.
-3. Open the plugin, choose **Authorize** and paste the key on its own, without the word `Bearer`.
+Install **The Jobs API** in Dify, open **Authorize** and choose an access mode. You can save separate connections for testing and full search.
+
+### Try with free sample jobs
+
+Choose **Try with free sample jobs**, leave the API key blank and save. Dify checks the connection with one sample job. No signup with The Jobs API is needed. Sample connections never send a key or use your plan.
+
+Run **Search jobs** with `limit` set to `3` and all filters blank. The [shared sample](https://thejobsapi.com/docs#us-preview) contains 500 US postings refreshed daily at midnight UTC. JSON includes `sample.size` and the Markdown response labels the sample. Follow `next_cursor` with the same filters. After a refresh, start again without a cursor.
+
+To filter, enter a literal title fragment in **Job title** or **Keywords**, one two-letter state code in **State, province or region**, or a remote preference. The plugin matches an optional city locally, for example `Austin, TX`. Turn on **Include description** for posting text. Other filters need account access. A narrow search may have no matches in the sample.
+
+### Connect your account
+
+Choose **Connect your account** for full searches. [Start a free 14-day trial](https://thejobsapi.com/sign-up) without a card, or use your existing account. Continued access after the trial requires a [subscription](https://thejobsapi.com/pricing). Create a key on the [API keys page](https://thejobsapi.com/dashboard/keys) and paste it into Dify without the word `Bearer`. Existing connections retain account access.
 
 Dify checks the key with one request to `GET https://api.thejobsapi.com/v1/stats`. That request returns no job records, so it uses one request and no jobs from your plan. A key that is wrong or revoked (401), or whose trial ended with no plan (402), is refused with the reason.
 
@@ -18,9 +26,9 @@ Dify checks the key with one request to `GET https://api.thejobsapi.com/v1/stats
 
 | Field | Required | Where to get it |
 | --- | --- | --- |
-| The Jobs API key | Yes | [thejobsapi.com/dashboard/keys](https://thejobsapi.com/dashboard/keys) |
+| The Jobs API key | Account only | [thejobsapi.com/dashboard/keys](https://thejobsapi.com/dashboard/keys) |
 
-Create a separate key for Dify. Enter it in the plugin's **Authorize** dialog. Keep it out of prompts, workflow inputs and shared app exports. The plugin sends the key to `api.thejobsapi.com` in the `Authorization` header. You can [revoke the key](https://thejobsapi.com/dashboard/keys) without affecting your other keys.
+For account access, create a separate key for Dify. Enter it in the plugin's **Authorize** dialog. Keep it out of prompts, workflow inputs and shared app exports. The plugin sends the key to `api.thejobsapi.com` in the `Authorization` header. You can [revoke the key](https://thejobsapi.com/dashboard/keys) without affecting your other keys.
 
 ### Dify Cloud permission
 
@@ -95,7 +103,7 @@ The tool returns a JSON object and a short Markdown summary with one linked line
 
 ### Usage and cost
 
-On the free trial and the monthly plans, every request counts once and every job returned counts once ([how usage counts](https://thejobsapi.com/docs/errors)). To keep that predictable, one run of this tool:
+Sample connections use no account allowance. On the free trial and the monthly plans, every request counts once and every job returned counts once ([how usage counts](https://thejobsapi.com/docs/errors)). To keep that predictable, one run of this tool:
 
 - returns at most 100 jobs (10 unless you change **Maximum jobs**);
 - reads at most 3 pages, and asks each page only for the jobs still missing;

@@ -59,6 +59,8 @@ class SearchRequest:
     limit: int
     cursor: str | None = None
     filters: dict[str, str] = field(default_factory=dict)
+    sample_city: str | None = None
+    include_sample_description: bool = False
 
 
 def _text(value: Any, name: str, max_length: int) -> str | None:
@@ -151,9 +153,13 @@ def _limit(value: Any) -> int:
     return min(int(number), MAX_LIMIT)
 
 
-def build_query(tool_parameters: Mapping[str, Any]) -> SearchRequest:
+def build_query(tool_parameters: Mapping[str, Any], *, sample: bool = False) -> SearchRequest:
     """Validate the tool parameters before any request is made."""
     country = _country(tool_parameters.get("country"))
+    if sample:
+        if country not in (None, "US"):
+            raise TheJobsApiError("The free sample covers US jobs only.")
+        country = "US"
     filters: dict[str, str] = {"country": country} if country else {}
 
     for name, max_length in (("q", 500), ("title", 2000), ("city", 200)):
@@ -189,7 +195,34 @@ def build_query(tool_parameters: Mapping[str, Any]) -> SearchRequest:
     if _flag(tool_parameters.get("include_description")):
         filters["description"] = "text"
 
+    if sample:
+        if any(name in filters for name in ("employment_type", "has_salary", "window", "source")):
+            raise TheJobsApiError(
+                "Use title, city, US state and remote filters for the sample. Other filters need an account."
+            )
+        if "q" in filters and "title" in filters:
+            raise TheJobsApiError("Use either title or keywords for a literal sample title search.")
+        title = _text(filters.get("title") or filters.get("q"), "title", 100)
+        filters.pop("q", None)
+        if title:
+            filters["title"] = title
+        filters.pop("country")
+        city = filters.pop("city", None)
+        if city and "," in city:
+            city, state = (part.strip() for part in city.split(",", 1))
+            if not city or not state or filters.get("state", state).upper() != state.upper():
+                raise TheJobsApiError("Use a city with one matching state code, for example Austin, TX.")
+            filters["state"] = state
+        if "state" in filters:
+            state = filters["state"].upper()
+            if len(state) != 2 or not state.isascii() or not state.isalpha():
+                raise TheJobsApiError("Use one two-letter US state code in sample mode.")
+            filters["state"] = state
+        include_description = filters.pop("description", None) == "text"
+
     return SearchRequest(
+        sample_city=city if sample else None,
+        include_sample_description=sample and include_description,
         country=country,
         limit=_limit(tool_parameters.get("limit")),
         cursor=_text(tool_parameters.get("cursor"), "cursor", 500),
@@ -308,6 +341,7 @@ def run_search(client: TheJobsApiClient, request: SearchRequest) -> dict[str, An
     seen_ids: set[int | str] = set()
     skipped = duplicates = pages = 0
     cursor = request.cursor
+    sample_size = None
 
     while True:
         params: dict[str, Any] = {**request.filters, "limit": request.limit - len(jobs)}
@@ -315,6 +349,11 @@ def run_search(client: TheJobsApiClient, request: SearchRequest) -> dict[str, An
             params["cursor"] = cursor
         page = client.search_jobs(params)
         pages += 1
+        if client.sample:
+            sample = page.get("sample")
+            if not isinstance(sample, dict) or type(sample.get("size")) is not int:
+                raise TheJobsApiError("The US sample did not include a size.")
+            sample_size = sample["size"]
 
         records = page.get("jobs")
         if not isinstance(records, list):
@@ -324,6 +363,16 @@ def run_search(client: TheJobsApiClient, request: SearchRequest) -> dict[str, An
             if job is None:
                 skipped += 1
                 continue
+            if client.sample:
+                if request.sample_city and not any(
+                    (place.get("city") or "").casefold() == request.sample_city.casefold()
+                    and ("state" not in params or place.get("region") == params["state"])
+                    for place in job["locations"]
+                ):
+                    continue
+                if not request.include_sample_description:
+                    job.pop("description_text", None)
+                    job.pop("description_truncated", None)
             job_id = job["id"]
             if job_id is not None:
                 if job_id in seen_ids:
@@ -341,6 +390,7 @@ def run_search(client: TheJobsApiClient, request: SearchRequest) -> dict[str, An
             break
 
     return {
+        **({"sample": {"country": "US", "size": sample_size}} if sample_size is not None else {}),
         "jobs": jobs,
         "count": len(jobs),
         "next_cursor": cursor,
@@ -403,6 +453,10 @@ def render_summary(result: Mapping[str, Any]) -> str:
     """A short Markdown list for agents and chat; the JSON message has every field."""
     jobs, cursor = result["jobs"], result["next_cursor"]
     where = f" in {result['country']}" if result.get("country") else ""
+    if result.get("sample"):
+        where = f" in the shared sample of {result['sample']['size']} US jobs"
+        if not jobs and not cursor:
+            return f"No matches{where}. Try a broader title or clear filters."
     if not jobs:
         if cursor:
             return (
