@@ -20,7 +20,11 @@ Dify checks the key with one request to `GET https://api.thejobsapi.com/v1/stats
 | --- | --- | --- |
 | The Jobs API key | Yes | [thejobsapi.com/dashboard/keys](https://thejobsapi.com/dashboard/keys) |
 
-The key is stored by Dify as a secret and sent only to `api.thejobsapi.com`, in the `Authorization` header. See [Authentication](https://thejobsapi.com/docs/authentication) for how keys work and how to revoke one.
+Create a separate key for Dify. Enter it in the plugin's **Authorize** dialog. Keep it out of prompts, workflow inputs and shared app exports. The plugin sends the key to `api.thejobsapi.com` in the `Authorization` header. You can [revoke the key](https://thejobsapi.com/dashboard/keys) without affecting your other keys.
+
+### Dify Cloud permission
+
+The Jobs API expressly permits customers to let Dify Cloud store their API key as a secret credential in their workspace and use it on their behalf to run this plugin. This is a specific exception to the own-server and key-sharing restrictions in sections 3 and 9 of [The Jobs API terms](https://thejobsapi.com/terms). All other terms still apply.
 
 ## Tool: Search jobs
 
@@ -136,4 +140,6 @@ python -m venv .venv && .venv/bin/pip install -r requirements.txt "pytest>=8,<10
 .venv/bin/ruff check . && .venv/bin/ruff format --check .
 ```
 
-This plugin is maintained by [The Jobs API](https://thejobsapi.com).
+## License
+
+[The Jobs API](https://thejobsapi.com) maintains this plugin under the [MIT License](LICENSE). The license covers the plugin code and documentation. The API service and job data remain subject to [The Jobs API terms](https://thejobsapi.com/terms).
