@@ -56,7 +56,7 @@ def api(monkeypatch: pytest.MonkeyPatch) -> Recorder:
 def test_manifest_has_what_the_marketplace_requires() -> None:
     raw = read_yaml("manifest.yaml")
     manifest = PluginConfiguration(**raw)
-    assert (manifest.author, manifest.name, str(manifest.version)) == ("thejobsapi", "thejobsapi", "0.0.2")
+    assert (manifest.author, manifest.name, str(manifest.version)) == ("thejobsapi", "thejobsapi", "0.0.3")
     assert "dify" not in manifest.author and "langgenius" not in manifest.author
     assert manifest.plugins.tools == ["provider/thejobsapi.yaml"]
     assert raw["type"] == "plugin"

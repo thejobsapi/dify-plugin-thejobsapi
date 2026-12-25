@@ -10,7 +10,7 @@ from typing import Any
 import httpx
 
 BASE_URL = "https://api.thejobsapi.com"
-USER_AGENT = "thejobsapi-dify-plugin/0.0.2 (+https://thejobsapi.com/integrations)"
+USER_AGENT = "thejobsapi-dify-plugin/0.0.3 (+https://thejobsapi.com/integrations)"
 
 CONNECT_TIMEOUT_SECONDS = 5.0
 READ_TIMEOUT_SECONDS = 15.0
