@@ -257,6 +257,8 @@ def _salary(value: Any) -> dict[str, Any] | None:
     if not isinstance(value, Mapping):
         return None
     minimum, maximum = _number(value.get("min")), _number(value.get("max"))
+    if minimum == 0 and maximum is not None and maximum > 0:
+        minimum = None
     if minimum is None and maximum is None:
         return None
     period = _string(value.get("period"))

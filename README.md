@@ -92,7 +92,7 @@ The tool returns a JSON object and a short Markdown summary with one linked line
 ```
 
 - `url` is the original posting. Show it with every job you display; the [terms](https://thejobsapi.com/terms) ask you to keep that link.
-- `salary` is the pay the employer stated, in its own currency and period (`HOUR`, `DAY`, `WEEK`, `MONTH` or `YEAR`), or `null`. It is never estimated, converted or turned into a yearly figure.
+- `salary` is the pay the employer stated, in its own currency and period (`HOUR`, `DAY`, `WEEK`, `MONTH` or `YEAR`), or `null`. A zero minimum with a positive maximum is shown as “up to” with `min: null`. Pay is never estimated, converted or turned into a yearly figure.
 - `next_cursor` is `null` when the search is finished. When it is set, more jobs may match, even if this result is short or empty: run the tool again with the same filters and that value as **Cursor**.
 
 ## Usage

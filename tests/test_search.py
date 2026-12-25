@@ -374,6 +374,13 @@ def test_salary_is_shown_as_stated_in_its_own_currency_and_period(salary: dict, 
     assert format_salary(normalized) == expected
 
 
+def test_weekly_pay_with_a_zero_floor_is_an_upper_bound() -> None:
+    pay = {"min": 0, "max": 1250, "currency": "USD", "period": "WEEK"}
+    salary = normalize_job(job(1, salary=pay))["salary"]
+    assert salary == {**pay, "min": None}
+    assert format_salary(salary) == "USD up to 1,250 per week"
+
+
 def test_salary_values_are_never_converted_or_annualised() -> None:
     hourly = {"min": 21.5, "max": 24, "currency": "AUD", "period": "HOUR", "source": "employer"}
     assert normalize_job(job(1, salary=copy.deepcopy(hourly)))["salary"] == {
